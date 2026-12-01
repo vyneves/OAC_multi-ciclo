@@ -43,8 +43,11 @@ begin
             -- A ULA compara A e B e sinaliza o resultado em 'cond',
             -- que vai para a porta AND com EscrevePCCond no topo.
             when "01" =>
-                -- TODO(human): escolher a comparacao a partir de funct3
-                ula_op <= SUB_OP;
+                case funct3 is
+                    when "000"  => ula_op <= SEQ_OP;  -- BEQ
+                    when "001"  => ula_op <= SNE_OP;  -- BNE
+                    when others => ula_op <= INVALID_OP;
+                end case;
 
             -- 10: Instrucoes tipo R
             when "10" =>

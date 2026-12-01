@@ -39,7 +39,7 @@ case instr(6 downto 0) is
         end if;
     when 7x"23" => imm_pre <= S_type;
     when 7x"63" => imm_pre <= SB_type;
-    when 7x"37" => imm_pre <= U_type;
+    when 7x"37" | 7x"17" => imm_pre <= U_type;  -- LUI, AUIPC
     when 7x"6F" => imm_pre <= UJ_type;
     when others => imm_pre <= R_type;
 end case;

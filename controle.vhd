@@ -34,7 +34,11 @@ architecture rtl of controle is
         S6_R_EXEC,  
         S7_R_WB,    
         S8_BEQ,     
-        S9_JAL      
+        S9_JAL,
+        S10_I_EXEC,
+        S11_JALR,
+        S12_AUIPC,
+        S13_LUI
     );
 
     signal state, next_state : state_t;
@@ -45,6 +49,10 @@ architecture rtl of controle is
     constant OP_R   : std_logic_vector(6 downto 0) := "0110011";  -- 0x33
     constant OP_BEQ : std_logic_vector(6 downto 0) := "1100011";  -- 0x63
     constant OP_JAL : std_logic_vector(6 downto 0) := "1101111";  -- 0x6F
+    constant OP_I   : std_logic_vector(6 downto 0) := "0010011";  -- 0x13 (ADDi, ORi, ...)
+    constant OP_JALR: std_logic_vector(6 downto 0) := "1100111";  -- 0x67
+    constant OP_AUIPC: std_logic_vector(6 downto 0) := "0010111"; -- 0x17
+    constant OP_LUI : std_logic_vector(6 downto 0) := "0110111";  -- 0x37
 
 begin
 
@@ -75,6 +83,18 @@ begin
 
                 elsif opcode = OP_JAL then
                     next_state <= S9_JAL;
+
+                elsif opcode = OP_I then
+                    next_state <= S10_I_EXEC;
+
+                elsif opcode = OP_JALR then
+                    next_state <= S11_JALR;
+
+                elsif opcode = OP_AUIPC then
+                    next_state <= S12_AUIPC;
+
+                elsif opcode = OP_LUI then
+                    next_state <= S13_LUI;
                 end if;
 
             when S2_MEMADDR => 
@@ -90,8 +110,11 @@ begin
             when S6_R_EXEC =>
                 next_state <= S7_R_WB;
 
+            when S10_I_EXEC | S12_AUIPC | S13_LUI =>
+                next_state <= S7_R_WB;   -- write-back identico ao tipo R
+
             when others =>
-                next_state <= S0_FETCH;  -- S4, S5, S7, S8 (BEQ/BNE), S9 voltam ao fetch
+                next_state <= S0_FETCH;  -- S4, S5, S7, S8 (BEQ/BNE), S9, S11 voltam ao fetch
         end case;
     end process;
 
@@ -166,6 +189,30 @@ begin
                 EscrevePC  <= '1';
                 Mem2Reg    <= "01";  -- PC (ja vale PC+4)
                 EscreveReg <= '1';
+
+            when S10_I_EXEC =>
+                OrigAULA <= "01";    -- A
+                OrigBULA <= "10";    -- imm
+                ALUOp    <= "11";    -- tipo I (operacao por funct3)
+
+            when S11_JALR =>
+                OrigAULA   <= "01";  -- A (rs1)
+                OrigBULA   <= "10";  -- imm
+                ALUOp      <= "00";  -- soma
+                OrigPC     <= '0';   -- saida direta da ULA: rs1 + imm
+                EscrevePC  <= '1';
+                Mem2Reg    <= "01";  -- PC (ja vale PC+4)
+                EscreveReg <= '1';
+
+            when S12_AUIPC =>
+                OrigAULA <= "00";    -- PCback (endereco da instrucao)
+                OrigBULA <= "10";    -- imm (U: imm[31:12] << 12)
+                ALUOp    <= "00";    -- soma
+
+            when S13_LUI =>
+                OrigAULA <= "11";    -- constante zero (entrada 3 do mux A)
+                OrigBULA <= "10";    -- imm (U: imm[31:12] << 12)
+                ALUOp    <= "00";    -- 0 + imm
         end case;
     end process;
 
