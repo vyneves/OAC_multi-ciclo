@@ -87,8 +87,11 @@ begin
             when S3_MEMREAD =>
                 next_state <= S4_LW_WB;
 
+            when S6_R_EXEC =>
+                next_state <= S7_R_WB;
+
             when others =>
-                next_state <= S0_FETCH;  -- S4, S5, S7, S8, S9 voltam ao fetch
+                next_state <= S0_FETCH;  -- S4, S5, S7, S8 (BEQ/BNE), S9 voltam ao fetch
         end case;
     end process;
 

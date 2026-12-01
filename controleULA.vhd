@@ -21,6 +21,8 @@ architecture rtl of controleULA is
     constant XOR_OP  : std_logic_vector(3 downto 0) := "0100";
     constant SLT_OP  : std_logic_vector(3 downto 0) := "1000";
     constant SLTU_OP : std_logic_vector(3 downto 0) := "1001";
+    constant SEQ_OP  : std_logic_vector(3 downto 0) := "1100";
+    constant SNE_OP  : std_logic_vector(3 downto 0) := "1101";
 
     constant INVALID_OP : std_logic_vector(3 downto 0) := "1111";
 
@@ -37,8 +39,11 @@ begin
             when "00" =>
                 ula_op <= ADD_OP;
 
-            -- 01: Subtracao direta (BEQ e BNE)
+            -- 01: Desvios condicionais (BEQ e BNE)
+            -- A ULA compara A e B e sinaliza o resultado em 'cond',
+            -- que vai para a porta AND com EscrevePCCond no topo.
             when "01" =>
+                -- TODO(human): escolher a comparacao a partir de funct3
                 ula_op <= SUB_OP;
 
             -- 10: Instrucoes tipo R
