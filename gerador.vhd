@@ -29,18 +29,18 @@ begin
 process(instr)
 begin
 case instr(6 downto 0) is
-    when 7x"33" => imm_pre <= R_type;
-    when 7x"03" | 7x"67" => imm_pre <= I_type;
-    when 7x"13" =>
+    when "0110011" => imm_pre <= R_type;
+    when "0000011" | "1100111" => imm_pre <= I_type;
+    when "0010011" =>
         if (instr(14 downto 12) = "101") and (instr(30) = '1') then
             imm_pre <= I_type_2;
         else
             imm_pre <= I_type;
         end if;
-    when 7x"23" => imm_pre <= S_type;
-    when 7x"63" => imm_pre <= SB_type;
-    when 7x"37" => imm_pre <= U_type;
-    when 7x"6F" => imm_pre <= UJ_type;
+    when "0100011" => imm_pre <= S_type;
+    when "1100011" => imm_pre <= SB_type;
+    when "0110111" | "0010111" => imm_pre <= U_type;  -- LUI, AUIPC
+    when "1101111" => imm_pre <= UJ_type;
     when others => imm_pre <= R_type;
 end case;
 end process;
