@@ -148,7 +148,7 @@ begin
 
             when S1_DECODE =>
                 OrigAULA <= "00";    -- PCback
-                OrigBULA <= "11";    -- imm << 1
+                OrigBULA <= "10";    -- imm (genImm32 ja inclui o bit 0 em SB/UJ)
                 ALUOp    <= "00";
 
             when S2_MEMADDR =>
